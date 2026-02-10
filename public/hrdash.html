@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Admin Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <!-- Chart.js CDN for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+  :root {
+    --primary-blue: #4f46e5;
+    --sidebar-width: 250px;
+
+    /* Light mode defaults */
+    --bg-body: #f8fafc;
+    --bg-card: #ffffff;
+    --text-primary: #111827;
+    --text-secondary: #374151;
+    --muted-text: #6b7280;
+    --sidebar-bg: #ffffff;
+    --sidebar-text: #374151;
+    --sidebar-active-bg: #eef2ff;
+    --sidebar-accent: var(--primary-blue);
+    --header-bg: #ffffff;
+    --card-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  }
+
+  /* -----------------------------
+     DARK MODE FIX: solid colors everywhere
+     ----------------------------- */
+  body.dark {
+    --bg-body: #0f1724;
+    --bg-card: #1f2a44;
+    --text-primary: #E6EEF9;
+    --text-secondary: #E6EEF9;
+    --muted-text: #C3D2F0;
+    --sidebar-bg: linear-gradient(180deg, #0A1633 0%, #12244F 100%);
+    --sidebar-text: #E5EAF5;
+    --sidebar-active-bg: rgba(255,255,255,0.12);
+    --sidebar-accent: #ffffff;
+    --header-bg: #0A1633; /* ✅ Solid color instead of transparent */
+    --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+  }
+    /* ✅ Force the main body area to always stay light mode */
+body.dark main,
+body.dark .main-content-wrapper,
+body.dark .main-content,
+body.dark section {
+  background: #f8fafc !important;   /* light body background */
+  color: #111827 !important;        /* dark text for readability */
+
+}
+/* ✅ Keep all text and cards inside main content light even in dark mode */
+body.dark .main-content,
+body.dark .main-content-wrapper,
+body.dark main,
+body.dark section {
+  background: #f8fafc !important;
+  color: #111827 !important;
+}
+
+/* Make all text elements light-mode style */
+body.dark .main-content h1,
+body.dark .main-content h2,
+body.dark .main-content h3,
+body.dark .main-content h4,
+body.dark .main-content h5,
+body.dark .main-content h6,
+body.dark .main-content p,
+body.dark .main-content span,
+body.dark .main-content label,
+body.dark .main-content a,
+body.dark .main-content li,
+body.dark .main-content div,
+body.dark .main-content button {
+  color: #111827 !important;  /* dark text */
+}
+
+/* Keep muted text and small labels in normal gray */
+body.dark .main-content .text-muted,
+body.dark .main-content .text-gray-500,
+body.dark .main-content .text-gray-600 {
+  color: #6b7280 !important;
+}
+
+/* Keep cards and containers in white like light mode */
+body.dark .main-content .bg-card,
+body.dark .main-content .card,
+body.dark .main-content .box {
+  background: #ffffff !important;
+  color: #111827 !important;
+  box-shadow: 0 4px 18px rgba(15,23,42,0.06) !important;
+}
+
+/* Optional: keep button text visible like in light mode */
+body.dark .main-content button {
+  color: #ffffff !important;
+  background-color: #4f46e5 !important;
+}
+
+
+/* Optional: make inner cards stay light mode too */
+body.dark .main-content .bg-card {
+  background: #ffffff !important;
+  color: #111827 !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Keep muted text colors normal */
+body.dark .main-content .text-muted {
+  color: #6b7280 !important;
+}
+
+  html, body {
+    height: 100%;
+    background: var(--bg-body);
+    color: var(--text-primary);
+    transition: background 0.3s ease, color 0.3s ease, filter 0.3s ease;
+
+  }
+
+  h1, h2, h3, h4, h5, h6, p, span, a, li, div, label {
+    color: var(--text-primary);
+    transition: color 0.4s ease;
+  }
+
+  .text-muted, .text-gray-500, .text-gray-600 {
+    color: var(--muted-text) !important;
+  }
+
+  .dashboard-container {
+    display: block;
+    min-height: 100vh;
+  }
+
+  /* ✅ Sidebar (final clean version — no scrollbar in any mode) */
+  .sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  z-index: 50;
+  overflow-y: auto;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  transition: width 0.3s ease, background 0.6s ease-in-out, color 0.4s ease;
+  box-shadow: 0 4px 18px rgba(2,6,23,0.06);
+  scrollbar-width: none; /* Firefox */
+}
+.sidebar,
+.sidebar * {
+  scrollbar-width: none !important;  /* Firefox */
+}
+
+
+.sidebar::-webkit-scrollbar,
+.sidebar *::-webkit-scrollbar {
+  display: none !important;  /* Chrome, Edge, Safari */
+}
+
+/* ✅ Dark mode gradient + text */
+body.dark .sidebar {
+  background: linear-gradient(180deg, #0A1633 0%, #12244F 100%) !important;
+  color: #E5EAF5 !important;
+}
+.sidebar.collapsed {
+  width: 60px;
+}
+body.dark .sidebar.collapsed{
+    width: 60px;
+}
+/* --- Sidebar collapse behavior --- */
+
+/* 1️⃣ Hide HRMS text in logo area */
+.sidebar.collapsed .sidebar-header h1 {
+  opacity: 0;
+  transform: translateX(-10px);
+  width: 0;
+  overflow: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* 2️⃣ Only show avatar (hide name & role) */
+.sidebar.collapsed .user-info div {
+  display: none;
+}
+
+/* Keep avatar centered */
+.sidebar.collapsed .user-info {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+  text-align: center;
+}
+
+/* 3️⃣ Hide text labels for nav links */
+.sidebar.collapsed .nav-link span {
+  display: none;
+}
+
+/* 4️⃣ Center icons horizontally */
+.sidebar.collapsed .nav-link {
+  justify-content: center;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+/* ✅ Base logout section (light mode) */
+.sidebar-logout {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  background: #ffffff;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+/* ✅ Dark mode styling for logout area */
+body.dark .sidebar-logout {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(10, 22, 51, 0.95); /* subtle contrast to sidebar gradient */
+}
+
+/* ✅ Logout link colors */
+.sidebar-logout a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--sidebar-text);
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+/* ✅ Base logout container — fixed at bottom but with space reserved */
+/* ✅ Sidebar logout section */
+.sidebar-logout {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+  z-index: 20;
+  transition: all 0.3s ease;
+}
+
+/* ✅ Dark mode version */
+body.dark .sidebar-logout {
+  background: #0A1633;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* ✅ Collapsed mode fix: full solid background, no blur */
+.sidebar.collapsed .sidebar-logout {
+  width: 72px;
+  padding: 1rem;
+  background: #ffffff;
+  backdrop-filter: none !important;
+}
+body.dark .sidebar.collapsed .sidebar-logout {
+  background: #0A1633 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* ✅ Logout button styling */
+.sidebar-logout a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  color: var(--sidebar-text);
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.5);
+  transition: all 0.25s ease;
+}
+
+/* Hover effect */
+.sidebar-logout a:hover {
+  border-color: rgba(79, 70, 229, 0.5);
+  color: #4f46e5;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* ✅ Dark mode */
+body.dark .sidebar-logout a {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e6eef9;
+  background: rgba(20, 35, 70, 0.9);
+}
+
+/* Hover effect dark mode */
+body.dark .sidebar-logout a:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ff7676;
+  background: rgba(25, 45, 90, 1);
+}
+
+/* ✅ Collapsed mode: only icon visible, no blur or fade */
+.sidebar.collapsed .sidebar-logout span {
+  display: none;
+}
+
+.sidebar.collapsed .sidebar-logout a {
+  justify-content: center;
+  padding: 0.75rem;
+  width: 48px;
+  margin: 0 auto;
+  border-radius: 10px;
+  background: none !important;
+  border: none !important;
+  color: var(--sidebar-text) !important;
+}
+
+
+/* ✅ For dark mode divider */
+body.dark .sidebar-logout {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(10, 22, 51, 0.95);
+}
+
+/* ✅ Logout button design */
+.sidebar-logout a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  color: var(--sidebar-text);
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(6px);
+  transition: all 0.25s ease;
+}
+
+/* ✅ Hover for light mode */
+.sidebar-logout a:hover {
+  border-color: rgba(79, 70, 229, 0.5);
+  color: #4f46e5;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* ✅ Dark mode version */
+body.dark .sidebar-logout a {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e6eef9;
+  background: rgba(20, 35, 70, 0.85);
+}
+
+/* ✅ Hover for dark mode */
+body.dark .sidebar-logout a:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ff7676;
+  background: rgba(25, 45, 90, 0.95);
+}
+
+/* ✅ Collapsed sidebar adjustments */
+.sidebar.collapsed .sidebar-logout span {
+  display: none;
+}
+
+.sidebar.collapsed .sidebar-logout a {
+  justify-content: center;
+  padding: 0.75rem;
+  width: 48px;
+  margin: 0 auto;
+  border-radius: 10px;
+}
+/* ✅ Sidebar logout area - fixed but not overlapping */
+.sidebar-logout {
+  position: fixed; /* stays at the bottom always */
+  bottom: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.05), transparent); /* nice subtle fade */
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  z-index: 20;
+  backdrop-filter: blur(6px);
+  transition: all 0.3s ease;
+}
+
+/* ✅ Dark mode version */
+body.dark .sidebar-logout {
+  background: linear-gradient(to top, rgba(10, 22, 51, 1), rgba(10, 22, 51, 0.9));
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* ✅ Push scroll area content above logout */
+.secondary-nav-scroll {
+  padding-bottom: 90px !important; /* make space for logout button height */
+}
+
+/* ✅ Logout button itself */
+.sidebar-logout a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  color: var(--sidebar-text);
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.5);
+  transition: all 0.25s ease;
+}
+
+/* ✅ Hover (light mode) */
+.sidebar-logout a:hover {
+  border-color: rgba(79, 70, 229, 0.5);
+  color: #4f46e5;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* ✅ Dark mode */
+body.dark .sidebar-logout a {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e6eef9;
+  background: rgba(20, 35, 70, 0.85);
+}
+
+/* ✅ Hover (dark mode) */
+body.dark .sidebar-logout a:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ff7676;
+  background: rgba(25, 45, 90, 0.95);
+}
+
+/* ✅ Collapsed version */
+.sidebar.collapsed .sidebar-logout span {
+  display: none;
+}
+.sidebar.collapsed .sidebar-logout a {
+  justify-content: center;
+  padding: 0.75rem;
+  width: 48px;
+  margin: 0 auto;
+  border-radius: 10px;
+}
+
+.sidebar-logout a:hover {
+  color: #ef4444; /* red hover */
+}
+
+/* ✅ Dark mode link visibility */
+body.dark .sidebar-logout a {
+  color: #e6eef9;
+}
+
+body.dark .sidebar-logout a:hover {
+  color: #ff7676;
+}
+
+/* 5️⃣ Hide logout text */
+.sidebar.collapsed .sidebar-logout span {
+  display: none;
+}
+
+/* Keep logout icon centered */
+.sidebar.collapsed .sidebar-logout a {
+  justify-content: center;
+}
+
+.main-content-wrapper.shifted {
+  margin-left: 72px !important;
+}
+
+  /* ✅ Hide scrollbar globally for all browsers */
+  .sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ✅ Dark mode gradient + white text */
+  body.dark .sidebar {
+    background: linear-gradient(180deg, #0A1633 0%, #12244F 100%) !important;
+    color: #E5EAF5 !important;
+  }
+
+  /* Sidebar links */
+  .nav-item a {
+    color: var(--sidebar-text);
+    transition: all 0.2s ease;
+  }
+
+  .nav-item.active,
+  .nav-item:hover {
+    position: relative;
+    background-color: var(--sidebar-active-bg);
+  }
+
+  .nav-item.active a,
+  .nav-item:hover a {
+    color: var(--sidebar-accent) !important;
+  }
+
+  .nav-item.active::before,
+  .nav-item:hover::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background-color: var(--sidebar-accent);
+    border-radius: 0 5px 5px 0;
+  }
+
+  /* All text light in dark mode */
+  body.dark .sidebar .nav-link,
+  body.dark .sidebar .nav-link i,
+  body.dark .main-content-wrapper,
+  body.dark h1, body.dark h2, body.dark h3, 
+  body.dark p, body.dark span, body.dark a {
+    color: #E6EEF9 !important;
+  }
+
+  .bg-card {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    box-shadow: var(--card-shadow);
+    transition: background 0.5s ease, color 0.5s ease;
+  }
+
+  /* ✅ Solid dark header */
+  .top-header {
+    background: var(--header-bg);
+    transition: background 0.5s ease, color 0.5s ease;
+  }
+
+  .main-content-wrapper {
+    margin-left: var(--sidebar-width);
+    transition: margin-left 0.3s ease;
+  }
+
+  .header-icons i,
+  .header-icons button {
+    color: var(--muted-text);
+    transition: color 0.3s ease;
+  }
+
+  body.dark .header-icons i,
+  body.dark .header-icons button {
+    color: #E6EEF9;
+  }
+
+  .search-bar input::placeholder {
+    color: var(--muted-text);
+  }
+
+  .mode-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: transparent;
+    border: 1px solid rgba(0,0,0,0.1);
+    padding: 0.4rem 0.7rem;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  body.dark .mode-toggle {
+    border-color: rgba(255,255,255,0.2);
+    color: #fff;
+  }
+
+  i[data-lucide] {
+    transition: color 0.4s ease;
+  }
+
+  body.dark i[data-lucide] {
+    color: #E5EAF5;
+  }
+
+  body:not(.dark) i[data-lucide] {
+    color: #334155;
+  }
+  /* ✅ Sidebar avatar behavior */
+.sidebar-avatar {
+  transition: all 0.3s ease-in-out;
+}
+
+/* Hide user text when collapsed */
+.sidebar.collapsed .user-details {
+  display: none;
+}
+
+/* Center avatar nicely when collapsed */
+.sidebar.collapsed .user-info {
+  justify-content: center;
+  padding: 1rem 0;
+}
+
+/* Slightly enlarge avatar when collapsed */
+.sidebar.collapsed .sidebar-avatar {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+/* ✅ Make sure border adapts in light/dark modes */
+body.dark .sidebar-avatar {
+  border: 2px solid rgba(255, 255, 255, 0.15);
+}
+body:not(.dark) .sidebar-avatar {
+  border: 2px solid rgba(0, 0, 0, 0.05);
+}
+
+/* Optional: add subtle glow in dark mode */
+body.dark .sidebar-avatar:hover {
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+/* ✅ Profile dropdown stays light even in dark mode */
+body.dark #profile-menu {
+  background: #ffffff !important;
+  color: #111827 !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important;
+}
+
+body.dark #profile-menu a {
+  color: #111827 !important;
+  background: transparent !important;
+}
+
+body.dark #profile-menu a:hover {
+  background: #eef2ff !important; /* light blue hover */
+  color: #4f46e5 !important;      /* primary blue hover text */
+}
+
+body.dark #profile-menu .border-t {
+  border-color: rgba(0,0,0,0.1) !important;
+}
+/* ✅ Prevent hover background or color change on profile button */
+#profile-menu-button:hover,
+#profile-menu-button:focus {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* ✅ Prevent hover background change on the sidebar toggle (3-line) button */
+#sidebar-toggle:hover,
+#sidebar-toggle:focus {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* Optional: ensure icons inside also stay the same color */
+#sidebar-toggle i,
+#profile-menu-button i {
+  transition: none !important;
+}
+.brand-title {
+  line-height: 1.25;
+}
+
+.brand-title h1 {
+  font-size: 18px;             /* Matches screenshot size */
+  font-weight: 700;            /* Bold main text */
+  color: #1f2937;              /* gray-800 */
+  margin: 0;
+}
+
+.brand-title p {
+  font-size: 14px;             /* smaller subtext */
+  color: #6b7280;              /* gray-500 */
+  margin: 0;
+  margin-top: -2px;            /* tightens spacing slightly */
+}
+.flex-1::-webkit-scrollbar {
+    display: none;
+  }
+  .flex-1 {
+    -ms-overflow-style: none;  /* for Internet Explorer, Edge */
+    scrollbar-width: none;     /* for Firefox */
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    padding: 0.625rem 1.25rem;
+    color: #374151;
+    border-radius: 0.375rem;
+    transition: all 0.2s ease;
+  }
+  .menu-item:hover {
+    background: #eef2ff;
+    color: #4f46e5;
+  }
+
+  .submenu-item {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    color: #4b5563;
+    font-size: 0.875rem;
+    border-radius: 0.375rem;
+    transition: all 0.2s ease;
+  }
+  .submenu-item:hover {
+    background: #eef2ff;
+    color: #4f46e5;
+  }
+/* ✅ Collapsed Sidebar Behavior — only icons visible */
+.sidebar.collapsed {
+  width: 72px !important; /* narrow width */
+}
+
+/* Hide text, titles, section labels, and logout text */
+.sidebar.collapsed .brand-title,
+.sidebar.collapsed .sidebar-header h1,
+.sidebar.collapsed .sidebar-header p,
+.sidebar.collapsed .menu-item span,
+.sidebar.collapsed .submenu-item,
+.sidebar.collapsed .px-5.text-xs,
+.sidebar.collapsed .sidebar-logout span {
+  display: none !important;
+}
+
+/* Center icons horizontally when collapsed */
+.sidebar.collapsed .menu-item,
+.sidebar.collapsed .submenu-item {
+  justify-content: center !important;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+/* Logout icon centered */
+.sidebar.collapsed .sidebar-logout a {
+  justify-content: center;
+  padding: 0.75rem;
+  width: 48px;
+  margin: 0 auto;
+}
+
+/* When collapsed, shrink user info area properly */
+.sidebar.collapsed .user-info {
+  justify-content: center;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+/* Optional: Tooltip label on hover (shows text label temporarily) */
+.sidebar.collapsed .menu-item:hover::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 72px;
+  background: #111827;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  top: 50%;
+  z-index: 9999;
+}
+.main-content-wrapper {
+  margin-left: var(--sidebar-width);
+  transition: margin-left 0.3s ease;
+}
+
+.main-content-wrapper.shifted {
+  margin-left: 72px !important;
+}
+
+</style>
+
+
+
+</head>
+<body class="font-sans antialiased">
+    <script>
+  // Apply saved theme instantly (before page renders)
+  (function() {
+    const savedTheme = localStorage.getItem('site-theme');
+    if (savedTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.body.classList.add('dark');
+    }
+  })();
+</script>
+
+
+    <script>
+    // Persisted login check (kept as in your original)
+    if (!sessionStorage.getItem('isLoggedIn')) {
+        // Commented out redirect for easier dev; if you want redirect enable next line
+        // window.location.href = 'index.html';
+    }
+    </script>
+
+    <!-- Main Grid Layout -->
+    <div class="dashboard-container">
+        
+        <!-- 1. Sidebar -->
+        <aside class="sidebar bg-white shadow-lg flex flex-col" id="main-sidebar">
+            
+            <!-- Logo/Branding -->
+           <!-- ✅ Corrected Sidebar Header -->
+<div class="flex items-center space-x-3 px-6 py-5 border-b border-gray-100">
+  <!-- Your uploaded logo -->
+  <img src="/images/OIP-removebg-preview1.png" 
+       alt="Innovium Logo" 
+       class="w-10 h-10 object-contain">
+
+ 
+
+    <div>
+      <h1 class="text-lg font-bold text-gray-800 leading-tight">Innovium HR</h1>
+      <p class="text-sm text-gray-500 -mt-0.5">HR Management</p>
+    </div>
+  </div>
+
+
+            
+            <!-- User Info -->
+           <!-- User Info (always visible avatar) -->
+
+
+
+         <div class="flex-1 overflow-y-auto mt-3">
+    <!-- MAIN Section -->
+    <div class="px-5 text-xs font-semibold text-gray-400 uppercase mb-2 tracking-wider">
+      Main
+    </div>
+    <ul class="space-y-1">
+      <!-- Dashboard -->
+      <li>
+        <a href="#" data-label="Dashboard" class="flex items-center px-5 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-md transition">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+
+      <!-- Organizations Dropdown -->
+      <li>
+        <button class="dropdown-btn w-full flex items-center justify-between px-5 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-md transition" data-target="org-submenu">
+          <div class="flex items-center">
+            <a href="#" class="menu-item" data-label="Organizations"></a>
+            <i data-lucide="folder" class="w-5 h-5 mr-3"></i>
+            <span>Organizations</span>
+          </div>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 transition-transform duration-300"></i>
+        </button>
+        <ul id="org-submenu" class="hidden mt-1 space-y-1 ml-10 border-l border-gray-200">
+          <li><a href="#" class="submenu-item" data-label="All Organizations"><i data-lucide="circle" class="w-4 h-4 mr-2" ></i>All Organizations</a></li>
+          <li><a href="#" class="submenu-item" data-label="Create Organization"><i data-lucide="plus-circle" class="w-4 h-4 mr-2"></i>Create Organization</a></li>
+          <li><a href="#" class="submenu-item" data-label="Pending Approvals"><i data-lucide="clock" class="w-4 h-4 mr-2" ></i>Pending Approvals</a></li>
+        </ul>
+      </li>
+
+      <!-- Users & Roles Dropdown -->
+      <li>
+        <button class="dropdown-btn w-full flex items-center justify-between px-5 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-md transition" data-target="user-submenu">
+          <div class="flex items-center">
+            <a href="#" class="menu-item" data-label="Users & Roles"></a>
+            <i data-lucide="user" class="w-5 h-5 mr-3"></i>
+            <span>Users & Roles</span>
+          </div>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 transition-transform duration-300"></i>
+        </button>
+        <ul id="user-submenu" class="hidden mt-1 space-y-1 ml-10 border-l border-gray-200">
+          <li><a href="#" class="submenu-item"  data-label="U1"><i data-lucide="circle" class="w-4 h-4 mr-2"></i>U1</a></li>
+          <li><a href="#" class="submenu-item" data-label="U2"><i data-lucide="circle" class="w-4 h-4 mr-2" ></i>U2</a></li>
+          <li><a href="#" class="submenu-item" data-label="U3"><i data-lucide="circle" class="w-4 h-4 mr-2" ></i>U3</a></li>
+        </ul>
+      </li>
+
+      <!-- Subscription & Billing Dropdown -->
+      <li>
+        <button class="dropdown-btn w-full flex items-center justify-between px-5 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-md transition" data-target="sub-submenu">
+          <div class="flex items-center">
+            <a href="#" class="menu-item" data-label="Subscription & Billing"></a>
+            <i data-lucide="credit-card" class="w-5 h-5 mr-3"></i>
+            <span>Subscription & Billing</span>
+          </div>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 transition-transform duration-300"></i>
+        </button>
+        <ul id="sub-submenu" class="hidden mt-1 space-y-1 ml-10 border-l border-gray-200">
+          <li><a href="#" class="submenu-item" data-label="S1"><i data-lucide="circle" class="w-4 h-4 mr-2" ></i>S1</a></li>
+          <li><a href="#" class="submenu-item" data-label="S2"><i data-lucide="circle" class="w-4 h-4 mr-2" ></i>S2</a></li>
+          <li><a href="#" class="submenu-item" data-label="S3"><i data-lucide="circle" class="w-4 h-4 mr-2" ></i>S3</a></li>
+        </ul>
+      </li>
+    </ul>
+
+    <!-- MODULES Section -->
+    <div class="px-5 text-xs font-semibold text-gray-400 uppercase mt-6 mb-2 tracking-wider">
+      Modules
+    </div>
+    <ul class="space-y-1">
+      <li><a href="#" class="menu-item" data-label="Modules & Feature Control"><i data-lucide="settings" class="w-5 h-5 mr-3"></i>Modules & Feature Control</a></li>
+      <li><a href="#" class="menu-item" data-label="AI & Automation"><i data-lucide="cpu" class="w-5 h-5 mr-3"></i>AI & Automation</a></li>
+      <li><a href="#" class="menu-item" data-label="Integration & Marketplace"><i data-lucide="network" class="w-5 h-5 mr-3"></i>Integration & Marketplace</a></li>
+    </ul>
+
+    <!-- SYSTEM Section -->
+    <div class="px-5 text-xs font-semibold text-gray-400 uppercase mt-6 mb-2 tracking-wider">
+      System
+    </div>
+    <ul class="space-y-1">
+      <li><a href="#" class="menu-item" data-label="System Analytics"><i data-lucide="bar-chart-3" class="w-5 h-5 mr-3"></i>System Analytics</a></li>
+      <li><a href="#" class="menu-item" data-label="Security & Compliance"><i data-lucide="shield" class="w-5 h-5 mr-3"></i>Security & Compliance</a></li>
+      <li><a href="#" class="menu-item" data-label="Support & Tickets"><i data-lucide="message-square" class="w-5 h-5 mr-3"></i>Support & Tickets</a></li>
+    </ul>
+  </div>
+
+            <!-- Logout Link (anchored to bottom inside fixed sidebar) -->
+            <div class="sidebar-logout" style="position:absolute;left:0;right:0;bottom:0;padding:1.5rem;border-top:1px solid rgba(0,0,0,0.04);background:transparent;">
+                <a id="sidebar-logout-link" href="index.html" class="flex items-center space-x-3 text-gray-600 hover:text-red-500 transition duration-150">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- 2. Main Content -->
+        <div class="main-content-wrapper flex-grow flex flex-col min-h-screen" id="main-wrapper">
+            <!-- Top Header (Fixed, always visible) -->
+            <header class="top-header sticky top-0 z-10 shadow-sm flex items-center justify-between p-4 md:px-6 border-b border-gray-200">
+                <!-- Left: Hamburger + Search -->
+                <div class="flex items-center space-x-3 w-full max-w-xl">
+                    <!-- Sidebar Toggle Button (Hamburger) -->
+                   <button id="sidebar-toggle" class="p-2 rounded hover:bg-gray-200 dark:hover:bg-white/10">
+  <i data-lucide="menu"></i>
+</button>
+
+
+                    <!-- Search Bar -->
+                    <div class="search-bar flex items-center bg-gray-100 rounded-lg p-2 w-full">
+                      <i data-lucide="search" class="w-5 h-5 text-gray-500 mr-2"></i>
+                      <input type="text" placeholder="Search anything..." class="bg-transparent text-gray-700 outline-none w-full">
+                    </div>
+                </div>
+
+                <!-- Right: Icons, Mode toggle and Profile -->
+                <div class="header-icons flex items-center space-x-4">
+                    <button class="text-gray-500 hover:text-indigo-600 transition" title="Analytics">
+                        <i data-lucide="line-chart" class="w-6 h-6"></i>
+                    </button>
+                    <button class="text-gray-500 hover:text-indigo-600 transition" title="Notifications">
+                        <i data-lucide="bell" class="w-6 h-6"></i>
+                    </button>
+                    <button class="text-gray-500 hover:text-indigo-600 transition" title="Bot">
+                        <i data-lucide="bot" class="w-6 h-6"></i>
+                    </button>
+
+                    <!-- MODE TOGGLE (placed in header as requested) -->
+                    <button id="mode-toggle" class="mode-toggle">
+  <i data-lucide="moon"></i> Toggle mode
+</button>
+
+
+                    <!-- Profile Dropdown (unchanged) -->
+                    <div class="relative" id="profile-menu-container">
+                        <button id="profile-menu-button"
+                          class="flex items-center space-x-2 text-gray-800 cursor-pointer p-1 rounded-lg hover:bg-gray-100 transition focus:outline-none">
+                          <span class="text-sm font-medium hidden sm:block">Demo Admin</span>
+                          <img src="../images/Gemini_Generated_Image_2y7nxu2y7nxu2y7n.png" alt="Admin Avatar" class="rounded-full w-8 h-8 object-cover">
+                          <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500"></i>
+                        </button>
+
+                        <div id="profile-menu" class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl ring-1 ring-black ring-opacity-5 z-20 hidden origin-top-right transform transition duration-150 ease-out scale-95 opacity-0">
+                            <div class="profile-dropdown-scroll max-h-56 overflow-y-auto py-1">
+                                <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition duration-150 rounded-lg mx-1">
+                                    <i data-lucide="user" class="w-4 h-4 mr-2"></i> Profile
+                                </a>
+                                <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition duration-150 rounded-lg mx-1">
+                                    <i data-lucide="settings" class="w-4 h-4 mr-2"></i> Settings
+                                </a>
+                                <div class="border-t my-1 mx-2"></div>
+                                <a href="#" class="flex items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition duration-150 rounded-lg mx-1">
+                                    <i data-lucide="log-out" class="w-4 h-4 mr-2"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area (SPA loaded) -->
+            <main class="main-content flex-grow overflow-y-auto">
+                <!-- Initial dashboard content (kept same as original) -->
+                <section class="p-6 md:p-8">
+                    <!-- Title Bar & Button -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between mb-8">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">Admin Dashboard</h2>
+                            <p class="text-muted mt-1">Complete overview of your organization</p>
+                        </div>
+                        <button class="mt-4 md:mt-0 bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-indigo-700 transition duration-200">
+                            <i data-lucide="file-text" class="w-5 h-5 inline mr-2"></i>
+                            Generate Report
+                        </button>
+                    </div>
+
+                    <!-- KPI Cards Row -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-card p-5 rounded-xl border-t-4 border-indigo-500 relative">
+                            <h3 class="text-sm font-medium text-muted mb-1">Total Employees</h3>
+                            <p class="text-3xl font-bold">6</p>
+                            <i data-lucide="users" class="w-6 h-6 text-gray-300 absolute top-4 right-4"></i>
+                        </div>
+                        <div class="bg-card p-5 rounded-xl border-t-4 border-green-500 relative">
+                            <h3 class="text-sm font-medium text-muted mb-1">Active Departments</h3>
+                            <p class="text-3xl font-bold">5</p>
+                            <i data-lucide="building-2" class="w-6 h-6 text-gray-300 absolute top-4 right-4"></i>
+                        </div>
+                        <div class="bg-card p-5 rounded-xl border-t-4 border-purple-500 relative">
+                            <h3 class="text-sm font-medium text-muted mb-1">Monthly Payroll</h3>
+                            <p class="text-3xl font-bold">₹1.8 Cr</p>
+                            <i data-lucide="credit-card" class="w-6 h-6 text-gray-300 absolute top-4 right-4"></i>
+                        </div>
+                        <div class="bg-card p-5 rounded-xl border-t-4 border-amber-500 relative">
+                            <h3 class="text-sm font-medium text-muted mb-1">Pending Approvals</h3>
+                            <p class="text-3xl font-bold">1</p>
+                            <i data-lucide="hourglass" class="w-6 h-6 text-gray-300 absolute top-4 right-4"></i>
+                        </div>
+                    </div>
+
+                    <!-- Charts/Graphs Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-card p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold mb-4">Department Distribution</h3>
+                            <div class="h-80">
+                                <canvas id="departmentChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-card p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold mb-4">Attendance Trend</h3>
+                            <div class="h-80">
+                                <canvas id="attendanceTrend"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- New Content Row: Leave Status and Activities -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                        <div class="bg-card p-6 rounded-xl flex flex-col">
+                            <h3 class="text-lg font-semibold mb-4">Leave Requests Status</h3>
+                            <div class="flex items-center justify-around flex-grow">
+                                <div class="w-48 h-48">
+                                    <canvas id="leaveRequestChart"></canvas>
+                                </div>
+                                <div class="space-y-3">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full bg-indigo-600"></span>
+                                        <span class="text-muted">Approved: </span>
+                                        <span class="font-semibold">6</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                        <span class="text-muted">Pending: </span>
+                                        <span class="font-semibold">3</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full bg-red-600"></span>
+                                        <span class="text-muted">Rejected: </span>
+                                        <span class="font-semibold">1</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-card p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold mb-4">Recent Activities</h3>
+                            <div class="space-y-4">
+                                <div class="flex space-x-3">
+                                    <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mt-1 flex-shrink-0"></i>
+                                    <p class="text-muted">
+                                        <span class="font-medium text-gray-900">Sanya Reddy</span> joined the Marketing Team.
+                                        <span class="text-xs text-muted block sm:inline">2 hours ago</span>
+                                    </p>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500 mt-1 flex-shrink-0"></i>
+                                    <p class="text-muted">
+                                        <span class="font-medium text-gray-900">Vikram Patel</span> submitted an annual leave request.
+                                        <span class="text-xs text-muted block sm:inline">4 hours ago</span>
+                                    </p>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <i data-lucide="clipboard-list" class="w-5 h-5 text-blue-500 mt-1 flex-shrink-0"></i>
+                                    <p class="text-muted">
+                                        3 new applications for the <span class="font-medium text-gray-900">Product Manager</span> role.
+                                        <span class="text-xs text-muted block sm:inline">6 hours ago</span>
+                                    </p>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <i data-lucide="star" class="w-5 h-5 text-purple-500 mt-1 flex-shrink-0"></i>
+                                    <p class="text-muted">
+                                        Q3 performance review cycle has started.
+                                        <span class="text-xs text-muted block sm:inline">1 day ago</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End new content -->
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Script to initialize Lucide Icons and Charts -->
+    <script>
+        // Initialize Lucide icons (ensure icons are created after DOM)
+        document.addEventListener('DOMContentLoaded', () => {
+          lucide.createIcons();
+        });
+
+        // --- Profile dropdown logic (kept same) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuButton = document.getElementById('profile-menu-button');
+            const menu = document.getElementById('profile-menu');
+
+            if (menuButton && menu) {
+                const toggleMenu = (show) => {
+                    const isHidden = menu.classList.contains('hidden');
+                    const shouldShow = show === undefined ? isHidden : show;
+
+                    if (shouldShow) {
+                        menu.classList.remove('hidden');
+                        setTimeout(() => {
+                            menu.classList.remove('opacity-0', 'scale-95');
+                            menu.classList.add('opacity-100', 'scale-100');
+                        }, 10);
+                    } else {
+                        menu.classList.remove('opacity-100', 'scale-100');
+                        menu.classList.add('opacity-0', 'scale-95');
+                        setTimeout(() => {
+                            menu.classList.add('hidden');
+                        }, 150);
+                    }
+                };
+
+                menuButton.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleMenu();
+                });
+
+                document.addEventListener('click', (event) => {
+                    if (!menu.contains(event.target) && !menuButton.contains(event.target)) {
+                        toggleMenu(false);
+                    }
+                });
+            }
+        });
+
+        // --- Sidebar submenu logic (kept same) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleButton = document.getElementById('submenu-toggle');
+            const container = document.getElementById('submenu-container');
+            const icon = document.getElementById('submenu-icon');
+
+            if (toggleButton && container && icon) {
+                toggleButton.addEventListener('click', () => {
+                    const isOpen = container.classList.toggle('open');
+                    if (isOpen) {
+                        icon.style.transform = 'rotate(180deg)';
+                    } else {
+                        icon.style.transform = 'rotate(0deg)';
+                    }
+                });
+            }
+        });
+
+        // --- Chart.js initialization (unchanged data you had) ---
+        document.addEventListener('DOMContentLoaded', function(){
+            // Department Distribution (Bar)
+            const deptCanvas = document.getElementById('departmentChart');
+            if (deptCanvas) {
+                const deptCtx = deptCanvas.getContext('2d');
+                new Chart(deptCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Human Resources', 'Engineering', 'Marketing', 'Finance', 'IT'],
+                        datasets: [{
+                            label: 'Employees',
+                            data: [7, 24, 8, 7, 5],
+                            backgroundColor: ['#4f46e5','#4f46e5','#4f46e5','#4f46e5','#4f46e5'],
+                            borderRadius: 4,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend:{ display:false }, tooltip:{ mode:'index', intersect:false } },
+                        scales: {
+                            y:{ beginAtZero:true, grid:{ color:'#f3f4f6' } },
+                            x:{ grid:{ display:false } }
+                        }
+                    }
+                });
+            }
+
+            // Attendance trend (Line)
+            const trendCanvas = document.getElementById('attendanceTrend');
+            if (trendCanvas) {
+                const trendCtx = trendCanvas.getContext('2d');
+                new Chart(trendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mar','Apr','May','Jun','Jul','Aug'],
+                        datasets:[{
+                            label:'Attendance %',
+                            data:[95,96,98,97,98,99],
+                            borderColor:'#4f46e5',
+                            backgroundColor:'rgba(79,70,229,0.1)',
+                            tension:0.4,
+                            pointRadius:5,
+                            pointBackgroundColor:'#4f46e5',
+                            fill:true
+                        }]
+                    },
+                    options:{
+                        responsive:true,
+                        maintainAspectRatio:false,
+                        plugins:{ legend:{ display:false }, tooltip:{ mode:'index', intersect:false } },
+                        scales:{
+                            y:{ min:0, max:100, grid:{ color:'#f3f4f6' } },
+                            x:{ grid:{ display:false } }
+                        }
+                    }
+                });
+            }
+
+            // Leave request (Doughnut)
+            const leaveCanvas = document.getElementById('leaveRequestChart');
+            if (leaveCanvas) {
+                const leaveCtx = leaveCanvas.getContext('2d');
+                new Chart(leaveCtx, {
+                    type:'doughnut',
+                    data:{
+                        labels:['Approved','Pending','Rejected'],
+                        datasets:[{
+                            data:[6,3,1],
+                            backgroundColor:['#4f46e5','#f59e0b','#dc2626'],
+                            hoverOffset:4,
+                            borderWidth:0
+                        }]
+                    },
+                    options:{
+                        responsive:true,
+                        maintainAspectRatio:false,
+                        cutout:'70%',
+                        plugins:{
+                            legend:{ display:false },
+                            tooltip:{ callbacks:{ label:function(context){ let l = context.label || ''; if(l) l += ': '; if(context.parsed !== null) l += context.parsed; return l; } } }
+                        }
+                    }
+                });
+            }
+        });
+
+        // --- Preserve your session-logout behavior (unchanged) ---
+        document.addEventListener('DOMContentLoaded', function() {
+            var logoutLink = document.getElementById('sidebar-logout-link');
+            if (logoutLink) {
+                logoutLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    sessionStorage.removeItem('isLoggedIn');
+                    window.location.href = 'index.html';
+                });
+            }
+        });
+
+        // --- SPA-style nav (kept intact) ---
+       // --- SPA-style nav (Fixed: load only inner content) ---
+document.addEventListener('DOMContentLoaded', function() {
+  const mainContent = document.querySelector('.main-content');
+  const navLinks = document.querySelectorAll('.nav-link[data-page]');
+  if (!mainContent) return;
+
+  // Save the dashboard's initial content (so we can restore it later)
+  const dashboardHTML = mainContent.innerHTML;
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const page = link.getAttribute('data-page');
+
+      // Update active state
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      link.parentElement.classList.add('active');
+
+      // If it's the dashboard, restore from memory
+      if (page === 'dashboard.html') {
+        mainContent.innerHTML = dashboardHTML;
+        lucide.createIcons();
+        return;
+      }
+
+      // Load only <section> or <main> content, not the whole HTML body
+      fetch('pages/' + page)
+        .then(resp => resp.ok ? resp.text() : Promise.reject('Not found'))
+        .then(html => {
+          // Extract inner content safely
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          const section = doc.querySelector('section, main, .content') || doc.body;
+          mainContent.innerHTML = section.innerHTML;
+          lucide.createIcons();
+        })
+        .catch(() => {
+          mainContent.innerHTML = `
+            <div class="flex items-center justify-center h-full">
+              <h2 class="text-xl text-gray-500">Page not found.</h2>
+            </div>`;
+        });
+    });
+  });
+});
+
+        // --- Avatar modal (unchanged) ---
+        (function() {
+            const avatar = document.getElementById('admin-avatar');
+            const modal = document.getElementById('image-modal');
+            const modalImg = document.getElementById('image-modal-img');
+            const closeBtn = document.getElementById('image-modal-close');
+
+            if (!avatar || !modal || !modalImg) return;
+
+            const openModal = (src, alt) => {
+                modalImg.src = src;
+                modalImg.alt = alt || 'Full image';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            };
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                modalImg.src = '';
+                document.body.style.overflow = '';
+            };
+
+            avatar.addEventListener('click', () => openModal(avatar.src, avatar.alt));
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal || e.target === closeBtn) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+            });
+        })();
+
+        // --- Sidebar collapse & theme toggle logic ---
+        document.addEventListener('DOMContentLoaded', function () {
+  const sidebar = document.getElementById('main-sidebar');
+  const mainWrapper = document.getElementById('main-wrapper');
+  const toggleBtn = document.getElementById('sidebar-toggle');
+
+  // Restore persisted state
+  const persistedCollapsed = localStorage.getItem('sidebar-collapsed');
+  if (persistedCollapsed === 'true') {
+    sidebar.classList.add('collapsed');
+    mainWrapper.classList.add('shifted');
+  }
+
+  // Sidebar collapse button
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', function () {
+      const collapsed = sidebar.classList.toggle('collapsed');
+      if (collapsed) {
+        mainWrapper.classList.add('shifted');
+      } else {
+        mainWrapper.classList.remove('shifted');
+      }
+      localStorage.setItem('sidebar-collapsed', collapsed ? 'true' : 'false');
+    });
+  }
+});
+
+    </script>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  lucide.createIcons();
+
+  // Dropdown functionality for multiple sections
+  document.querySelectorAll('.dropdown-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      const targetId = button.getAttribute('data-target');
+      const submenu = document.getElementById(targetId);
+      const arrow = button.querySelector('[data-lucide="chevron-down"]');
+
+      submenu.classList.toggle('hidden');
+      arrow.classList.toggle('rotate-180');
+    });
+  });
+</script>
+
+</body>
+</html>

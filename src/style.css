@@ -1,0 +1,95 @@
+
+/* CSS Code for the Containerized Login Page (Right Aligned) */
+
+/* Global Styles (Applied to the whole page) */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    
+    /* 1. Enable Flexbox */
+    display: flex;
+    
+    /* 2. Position Container to the Right */
+    justify-content: flex-end; /* Pushes the content (your container) to the right edge */
+    
+    /* 3. Keep Container Vertically Centered */
+    align-items: center; /* Aligns the item(s) vertically in the center */
+    
+    height: 100vh; /* Ensures the body covers the full height of the viewport */
+    margin: 0;
+    
+    /* 4. Add some margin/padding from the right edge */
+    padding-right: 50px; /* Optional: Adjust this value to set the distance from the right side */
+}
+
+/* Container Styles (The main box holding the form) */
+.login-container {
+    background-color: #fff;
+    padding: 30px 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    width: 320px; 
+    text-align: center;
+}
+
+/* ... (Rest of your CSS styles for h1, .input-group, labels, inputs, and buttons remain the same) ... */
+
+h1 {
+    color: #333;
+    margin-bottom: 25px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+    color: #555;
+    font-size: 14px;
+}
+
+input[type="text"], 
+input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+button[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+button[type="submit"]:hover {
+    background-color: #0056b3;
+}
+
+p {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+p a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+p a:hover {
+    text-decoration: underline;
+}
